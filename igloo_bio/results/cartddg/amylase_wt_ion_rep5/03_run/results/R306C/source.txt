@@ -1,0 +1,2 @@
+attempt=runs/R306/20261111T121208_cgrcnldk
+exit_code=0

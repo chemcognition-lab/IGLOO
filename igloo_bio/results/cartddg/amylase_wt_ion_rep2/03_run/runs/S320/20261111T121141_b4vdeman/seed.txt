@@ -1,0 +1,2 @@
+361204308
+# -run:constant_seed -run:jran, from DDG_SEED_BASE=1002000 and unit S320

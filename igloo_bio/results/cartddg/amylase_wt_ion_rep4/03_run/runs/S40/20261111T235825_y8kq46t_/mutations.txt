@@ -1,0 +1,6 @@
+unit=S40
+S40R
+S40T
+S40V
+S40W
+S40Y

@@ -1,0 +1,41 @@
+RENAMED 2026-11-17: this tree was `amylase_wt_ion_rep1`. The original full scan
+became _rep1, so every replicate shifted up by one.
+
+*** THE SEEDS BELOW ARE THE ORIGINAL replicate-1 SEEDS AND ARE UNCHANGED. ***
+The directory says rep2 but this run used the replicate-1 seed bases, and env.sh
+now accounts for that (fixed 2026-11-17). Amylase carries SEED_INDEX_OFFSET=-1, so
+DDG_REPLICATE=2 gives SEED_INDEX=1 and derives exactly DDG_SEED_BASE=1002000 /
+RELAX_SEED_BASE=1100 -- the bases below. Verified against every seed.txt and
+relax log in this tree, 2026-11-17.
+
+--- original REPLICATE.txt follows, verbatim ---
+replicate      : 1
+base tree      : /project/6111759/williamc/igloo_bio/results/cartddg/amylase_wt_ion
+mode           : --own-relax, an INDEPENDENT run of the whole protocol
+relax          : this tree runs its own 20 models, seeds 1101-1120,
+                 then pick_best_relaxed.py selects the lowest-scoring one
+shared         : cleaned input only (deterministic), plus mutfiles and numbering map
+fingerprint    : WILL DIFFER from the base scan and from other replicates, because
+                 each has its own relaxed model. That is the point, not a problem.
+ddg seed base  : 1002000   (per-call seed = base + crc32(unit), ddg_runs.seed_for)
+relax seed base: 1100
+manifest       : /project/6111759/williamc/igloo_bio/results/cartddg/amylase_wt_ion_rep1/02_mutfiles/manifest.csv
+created        : 2026-11-11T11:47:04-05:00
+
+--- 2026-11-12 resume of unit R174 ---
+Unit R174 timed out twice at --time=11:30:00 (jobs 7482784_174 on kn002,
+7507364_174 on kn008), each attempt completing 5 WT + 7 mutant blocks.
+Third attempt submitted as job 7543666 with --time=23:00:00; array index and
+every other argument identical to the original submission.
+
+Why the longer wall limit: R174 is intrinsically ~2.8x the median unit in every
+tree (312/348/236/327 s per round in base/rep2/rep3/rep4 vs a ~115 s/round tree
+median), and rep1 additionally drew contended nodes for the 174-199 stretch
+(E182 ran 386 s/round on kn002 vs 123 s/round on kn103 in the base scan). The
+two compound to ~1035 s/round, i.e. ~29 h for a full 19-mutant unit.
+
+--time is NOT part of the settings fingerprint (run_settings.py covers
+relaxed_pdb_sha256, ddg_flags, weights, fa_max_dis, bbnbrs, optimize_proline),
+so this changes no result. Seed, relaxed template and flags are unchanged:
+seed_for('R174') is deterministic from DDG_SEED_BASE=1002000, and the resumed
+call replays the identical WT trajectory.

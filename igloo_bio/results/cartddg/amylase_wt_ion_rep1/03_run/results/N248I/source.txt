@@ -1,0 +1,2 @@
+attempt=runs/N248/20261004T011456_nh6k7_cw
+exit_code=0

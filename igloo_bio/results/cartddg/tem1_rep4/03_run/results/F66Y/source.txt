@@ -1,0 +1,2 @@
+attempt=runs/F66/20261013T104316_21mi8om5
+exit_code=0

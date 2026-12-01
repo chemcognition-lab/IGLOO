@@ -1,0 +1,23 @@
+RENAMED 2026-11-17: this tree was `amylase_wt_ion_rep4`. The original full scan
+became _rep1, so every replicate shifted up by one.
+
+*** THE SEEDS BELOW ARE THE ORIGINAL replicate-4 SEEDS AND ARE UNCHANGED. ***
+The directory says rep5 but this run used the replicate-4 seed bases, and env.sh
+now accounts for that (fixed 2026-11-17). Amylase carries SEED_INDEX_OFFSET=-1, so
+DDG_REPLICATE=5 gives SEED_INDEX=4 and derives exactly DDG_SEED_BASE=4002000 /
+RELAX_SEED_BASE=1400 -- the bases below. Verified against every seed.txt and
+relax log in this tree, 2026-11-17.
+
+--- original REPLICATE.txt follows, verbatim ---
+replicate      : 4
+base tree      : /project/6111759/williamc/igloo_bio/results/cartddg/amylase_wt_ion
+mode           : --own-relax, an INDEPENDENT run of the whole protocol
+relax          : this tree runs its own 20 models, seeds 1401-1420,
+                 then pick_best_relaxed.py selects the lowest-scoring one
+shared         : cleaned input only (deterministic), plus mutfiles and numbering map
+fingerprint    : WILL DIFFER from the base scan and from other replicates, because
+                 each has its own relaxed model. That is the point, not a problem.
+ddg seed base  : 4002000   (per-call seed = base + crc32(unit), ddg_runs.seed_for)
+relax seed base: 1400
+manifest       : /project/6111759/williamc/igloo_bio/results/cartddg/amylase_wt_ion_rep4/02_mutfiles/manifest.csv
+created        : 2026-11-11T11:47:04-05:00

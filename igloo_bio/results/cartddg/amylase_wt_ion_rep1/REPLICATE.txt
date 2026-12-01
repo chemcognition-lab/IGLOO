@@ -1,0 +1,38 @@
+RENAMED 2026-11-17: this tree was `results/cartddg/amylase_wt_ion`, the ORIGINAL
+full scan (job 5921800, 425 tasks, ~1,450 CPU-h, completed 2026-10-04). It is now
+named _rep1 so all five amylase runs are numbered consistently.
+
+replicate      : 1  (DIRECTORY NAME ONLY - see the warning below)
+mode           : original scan, an independent full run of the whole protocol
+relax          : 20 models, seeds 1001-1020, pick_best_relaxed.py selected the
+                 lowest-scoring one
+ddg seed base  : 2000   (env.sh formula for DDG_REPLICATE unset/0)
+relax seed base: 1000
+
+*** THE ddG STAGE OF THIS RUN WAS UNSEEDED. ***
+It never passed -run:constant_seed/-run:jran, so every call seeded itself from
+/dev/urandom. The seeds were RECOVERED from `real_seed=` in each rosetta.log and
+backfilled into <attempt>/seed.txt and the `seed` column of 03_run/runlog_units.csv
+(425/425 verified, 0 mismatches; 207 negative / 218 positive). The pre-backfill
+runlog is kept as runlog_units.csv.bak-pre-seed-column.
+
+*** SEEDS: env.sh DERIVES THIS TREE'S CORRECTLY AS OF 2026-11-17. ***
+Sourcing with DDG_REPLICATE=1 gives SEED_INDEX=0, because amylase carries
+SEED_INDEX_OFFSET=-1, so RELAX_SEED_BASE=1000 -- the 1001-1020 above.
+
+The ddG stage is the exception the offset cannot fix, since these calls drew from
+/dev/urandom and no base reproduces them. At SEED_INDEX=0 env.sh therefore also sets
+  DDG_SEED_TABLE=scripts/configs/cartddg/seeds/amylase_wt_ion_rep1.csv
+the per-call table of the seeds recovered from the rosetta.logs in this tree, and
+ddg_runs.seed_for returns those instead of 2000 + crc32(unit). Rebuild or verify it
+with seeds/extract_amylase_wt_ion_rep1.py --check, which re-reads every log and
+aborts unless log, seed.txt and runlog agree. 210 of its 433 seeds are negative;
+Rosetta takes a negative -run:jran and seeds mt19937 with it exactly as the original
+call did. Verified 2026-11-17: all 425 calls, all 20 relax models.
+
+The table is keyed by CALL (the 425 grouped calls at MUTS_PER_RUN=19, plus the 8
+older-runner singles for provenance). seed_for ABORTS on any other unit rather than
+falling back to the formula, which would be a fresh sample recorded as the original.
+
+fingerprint    : bcf738f46931aeb9
+results        : 8075 mutations, 0 missing

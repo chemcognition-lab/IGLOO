@@ -1,0 +1,22 @@
+<!--
+  cartddg2020 prep: unrestrained Cartesian FastRelax, 4 repeats, default relax script.
+  Taken from the "Frenz et al. flags and options (cartddg2020)" section of
+  https://docs.rosettacommons.org/docs/latest/cartesian-ddG
+
+  The only change from the documented XML: the weights file is %%weights%%, filled in
+  by _relax_one.sh from $SCORE_WEIGHTS in env.sh, so the relax and the ddG step
+  cannot drift apart. min_type is not set because this build's FastRelax already
+  defaults to lbfgs_armijo_nonmonotone (checked with -parser:info FastRelax).
+-->
+<ROSETTASCRIPTS>
+    <SCOREFXNS>
+        <ScoreFunction name="fullatom" weights="%%weights%%" symmetric="0"/>
+    </SCOREFXNS>
+    <MOVERS>
+        <FastRelax name="fastrelax" scorefxn="fullatom" cartesian="1" repeats="4"/>
+    </MOVERS>
+    <PROTOCOLS>
+        <Add mover="fastrelax"/>
+    </PROTOCOLS>
+    <OUTPUT scorefxn="fullatom"/>
+</ROSETTASCRIPTS>

@@ -1,0 +1,45 @@
+# cartesian_ddg -- the cartddg2020 flag set.
+# Frenz et al. 2020, Front Bioeng Biotechnol 8:558247, and
+# https://docs.rosettacommons.org/docs/latest/cartesian-ddG
+#
+# Every flag below was checked against this build's own -help output on 2026-10-02
+# (rosetta 3.13, release-280, commit 8ee4f02). None is guessed.
+#
+# NOT set here, on purpose -- _ddg_run.sh appends them from env.sh:
+#   -score:weights / -score:fa_max_dis   so the relax step and this step cannot drift
+#   -ddg:iterations / -ddg:score_cutoff /
+#   -ddg:n_converged                     so parse_ddg.py judges convergence with the
+#                                        same numbers the run used
+#   -ddg:bbnbrs / -ddg:frag_nbrs         kept with the other tunables
+#   -ddg:optimize_proline                conditional on $DDG_OPTIMIZE_PROLINE,
+#                                        see README "optimize_proline"
+#   -s / -ddg:mut_file                   per call; the mutfile holds every
+#                                        remaining mutation at one position
+#                                        (ddg_runs.py)
+#
+# DELIBERATELY ABSENT -- do not add:
+#   -in:auto_setup_metals   in this build it stops ligand residues from mutating and
+#                           breaks cart_bonded. See README "The calcium".
+
+# Cartesian mode. Absent from the task spec's flag list but required: without it
+# the app does not run the cartesian protocol.
+-ddg:cartesian
+-ddg:legacy false
+
+# Early stop: a mutant stops once DDG_N_CONVERGED of its scores lie within
+# DDG_SCORE_CUTOFF of its best (both from env.sh). Rosetta 3.13 never actually
+# stops: run_single_iteration takes the MutationSet by value, so each round's score
+# is recorded on a copy the check never sees (fixed upstream in 2022, PR #6057).
+# Every mutant here runs all DDG_ITERATIONS rounds, and the WT never checks
+# convergence in any version. Kept false so a fixed build behaves as intended.
+-ddg:force_iterations false
+
+# Backbone sampling stays local (bbnbrs from env.sh); no flexible-backbone mode.
+-ddg:flex_bb false
+
+-ddg:dump_pdbs false
+# The JSON is kept in each call's attempt directory; parse_ddg.py reads the .ddg.
+-ddg:json true
+
+-run:ignore_zero_occupancy false
+-in:missing_density_to_jump

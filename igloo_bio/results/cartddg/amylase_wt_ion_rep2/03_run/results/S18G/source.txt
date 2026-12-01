@@ -1,0 +1,2 @@
+attempt=runs/S18/20261111T121119_dziq_3gt
+exit_code=0

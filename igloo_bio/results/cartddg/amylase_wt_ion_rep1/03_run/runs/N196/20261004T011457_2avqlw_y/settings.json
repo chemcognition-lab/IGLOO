@@ -1,0 +1,21 @@
+{
+ "fingerprint": "bcf738f46931aeb9",
+ "settings": {
+  "relaxed_pdb_sha256": "642a00163e386bc37b9363988e27ca307e3ed5d2509d3b8c12a39d6e8baf491c",
+  "ddg_flags": [
+   "-ddg:cartesian",
+   "-ddg:legacy false",
+   "-ddg:force_iterations false",
+   "-ddg:flex_bb false",
+   "-ddg:dump_pdbs false",
+   "-ddg:json true",
+   "-run:ignore_zero_occupancy false",
+   "-in:missing_density_to_jump"
+  ],
+  "score_weights": "ref2015_cart",
+  "fa_max_dis": "9.0",
+  "bbnbrs": "1",
+  "optimize_proline": "false",
+  "rosetta": "StdEnv/2020 intel/2020.1.217 openmpi/4.0.3 rosetta/3.13 cartesian_ddg.mpi.linuxiccrelease"
+ }
+}

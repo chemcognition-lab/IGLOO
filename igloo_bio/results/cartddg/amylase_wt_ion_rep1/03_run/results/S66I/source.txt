@@ -1,0 +1,2 @@
+attempt=runs/S66/20261004T011453_hc3c5rub
+exit_code=0

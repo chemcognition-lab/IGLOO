@@ -1,0 +1,59 @@
+==================================================================
+QC  --  amylase_wt_ion
+==================================================================
+
+[1] completion
+    expected 8075, found 8075, missing 0
+
+[2] convergence  (lowest 2 within 1.0 REU, per state)
+    not converged: 192 (2.4%)  -- WT 19, mutant 174
+           G289Y  ddg= +15.42 kcal/mol
+             G9Q  ddg= +12.69 kcal/mol
+            A87W  ddg= +12.29 kcal/mol
+            A36K  ddg= +11.69 kcal/mol
+           V154K  ddg= +11.60 kcal/mol
+           V226R  ddg=  +9.37 kcal/mol
+           A178R  ddg=  +9.27 kcal/mol
+           V371Y  ddg=  +9.08 kcal/mol
+           A398P  ddg=  +9.08 kcal/mol
+           A165W  ddg=  +8.76 kcal/mol
+
+[3] outliers  (|ddG| > 10.0 kcal/mol)
+    197 flagged for manual review
+           G310Y  ddg=  +33.61  rounds=5/5  converged=1
+           G310F  ddg=  +31.55  rounds=5/5  converged=1
+           A398W  ddg=  +30.58  rounds=5/5  converged=1
+             G9F  ddg=  +28.60  rounds=5/5  converged=1
+           G412P  ddg=  +26.75  rounds=5/5  converged=1
+             G9W  ddg=  +26.13  rounds=5/5  converged=1
+           G310R  ddg=  +25.74  rounds=5/5  converged=1
+           G412W  ddg=  +25.42  rounds=5/5  converged=1
+             G9R  ddg=  +24.52  rounds=5/5  converged=1
+           A228W  ddg=  +23.55  rounds=5/5  converged=1
+           G412Y  ddg=  +23.39  rounds=5/5  converged=1
+           G412H  ddg=  +23.36  rounds=5/5  converged=1
+           G412R  ddg=  +22.92  rounds=5/5  converged=1
+           S140F  ddg=  +22.83  rounds=5/5  converged=1
+             G9L  ddg=  +22.77  rounds=5/5  converged=1
+
+[4] burial trend
+    positions: 425
+    Pearson r(relative SASA, per-position median ddG) = -0.590
+    (expect clearly negative: buried positions less tolerant)
+    buried  (rSASA < 0.2): n= 248  median  +3.10 kcal/mol
+    exposed (rSASA >= 0.2): n= 177  median  +0.64 kcal/mol
+    difference: +2.46 kcal/mol
+
+    binned by relative SASA:
+      0.00-0.05  n= 163  median  +3.59
+      0.05-0.10  n=  45  median  +2.31
+      0.10-0.20  n=  40  median  +1.69
+      0.20-0.30  n=  55  median  +1.05
+      0.30-0.50  n=  79  median  +0.50
+      0.50-1.01  n=  43  median  +0.26
+
+[5] classification
+    stabilizing       129  (  1.6%)
+    neutral          2930  ( 36.3%)
+    destabilizing    5016  ( 62.1%)
+

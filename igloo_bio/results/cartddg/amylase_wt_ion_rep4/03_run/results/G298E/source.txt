@@ -1,0 +1,2 @@
+attempt=runs/G298/20261111T121225_gszc_umb
+exit_code=0

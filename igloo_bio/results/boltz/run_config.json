@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-10-07T16:48:39.620947+00:00",
+  "generated_on": "klogin03",
+  "software": {
+    "boltz_version": "2.2.1+computecanada",
+    "boltz_commit": null,
+    "boltz_commit_note": "No commit available: installed from an Alliance-rebuilt wheel (Generator: wheelfile), not a git checkout. The build is pinned by boltz_record_sha256 instead, which covers the installed bytes.",
+    "boltz_record_sha256": "9550b574f4267914314af5ab6ed10d37260b9671dc83f2ab29fc9ad7ef44d2af",
+    "torch": "2.14.1+computecanada",
+    "cuequivariance_torch": "0.12.0+computecanada",
+    "cuequivariance_ops_torch_cu13": "0.12.0+computecanada",
+    "triton": "3.6.0+computecanada",
+    "pytorch_lightning": "2.5.0+computecanada",
+    "rdkit_source": "module rdkit/2024.09.6 (not in the venv)",
+    "python": "3.12.4",
+    "modules": [
+      "StdEnv/2023",
+      "python/3.12.4",
+      "rdkit/2024.09.6"
+    ],
+    "venv": "/project/6111759/williamc/igloo_bio/tools/envs/boltz",
+    "gpu": [
+      "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running."
+    ]
+  },
+  "model_cache": {
+    "BOLTZ_CACHE": "/project/6111759/williamc/igloo_bio/tools/boltz/cache",
+    "verified_against": "Hugging Face LFS sha256 (cache/SHA256SUMS)",
+    "files": {
+      "boltz2_conf.ckpt": {
+        "sha256": "090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1",
+        "bytes": 2286561469
+      },
+      "boltz2_aff.ckpt": {
+        "sha256": "dcc5cd3722b1c9eaa34267e4ae32f55cbbf1963f4c19319381ccfa30fdd2ca9e",
+        "bytes": 2062139170
+      },
+      "mols.tar": {
+        "sha256": "39e076d96dbec6b4e86982bbda16f3a53a2a60c9bdc17828d88f6f9a0c7d1fd7",
+        "bytes": 1855662080
+      }
+    },
+    "mols_extracted_files": 45227
+  },
+  "msa": {
+    "source": "https://api.colabfold.com via boltz run_mmseqs2 (batched)",
+    "use_env": true,
+    "use_pairing": false,
+    "policy": "one alignment per DISTINCT sequence; a shared alignment is silently replaced by a dummy for any sequence it does not match",
+    "wt": {
+      "path": "/project/6111759/williamc/igloo_bio/results/boltz/msa/wt_tem1.a3m",
+      "sha256": "80c1cae416d5e49399f6934e8652b9bf5ca1eb576073098b7297b88fb29b07e7",
+      "depth": 7912
+    },
+    "mutants": {
+      "dir": "/project/6111759/williamc/igloo_bio/results/boltz/msa/mutants",
+      "n_alignments": 646,
+      "manifest": "/project/6111759/williamc/igloo_bio/results/boltz/msa/msa_manifest.csv",
+      "manifest_sha256": "f996d8a511118dbaa9274960a02373b3b743cedbfda58fee8408ab1de4e37529",
+      "depth_min": 7555,
+      "depth_median": 7865,
+      "depth_max": 8229,
+      "bytes_total": 1685509663
+    }
+  },
+  "ligands": {
+    "csv": "/project/6111759/williamc/igloo_bio/boltz2_ligands.csv",
+    "csv_sha256": "c88202234972ea0f75c9034994cfb934b527b333ba1af5defc31cb336906ca8b",
+    "entries": {
+      "ampicillin": {
+        "smiles": "CC1(C)S[C@@H]2[C@H](NC(=O)[C@H](N)c3ccccc3)C(=O)N2[C@H]1C(=O)O",
+        "inchikey": "AVKUERGKIZMTKX-NJBDSQKTSA-N",
+        "boltz_atoms": 24,
+        "n_jobs": 494
+      },
+      "amoxicillin": {
+        "smiles": "CC1(C)S[C@@H]2[C@H](NC(=O)[C@H](N)c3ccc(O)cc3)C(=O)N2[C@H]1C(=O)O",
+        "inchikey": "LSQZJLSUYDQPKJ-NJBDSQKTSA-N",
+        "boltz_atoms": 25,
+        "n_jobs": 190
+      },
+      "cefotaxime": {
+        "smiles": "CO/N=C(\\C(=O)N[C@@H]1C(=O)N2C(C(=O)O)=C(COC(C)=O)CS[C@H]12)c1csc(N)n1",
+        "inchikey": "GPRBEKHLDVQUJE-QSWIMTSFSA-N",
+        "boltz_atoms": 30,
+        "n_jobs": 190
+      }
+    },
+    "note": "cefotaxime was corrected from the E (anti) oxime to the Z (syn) isomer on 2026-10-07; the original is kept at boltz2_ligands.csv.orig-E-isomer"
+  },
+  "inputs": {
+    "boltz2_tem1.fasta": "acca38b4018a6f5dd04a068880b7e2413b64e01e6aa01a58c0d9d9361b5de0d1",
+    "boltz2_job_manifest.csv": "659fc1b5a3e4af09424214df4f08f34394798ff1f30517ca56c1ad8e14189bf7",
+    "boltz2_calibration_panel.csv": "4d19e250912e7ac44194ce63953cb2d03923a6be94adc7ed1bd89d473d2c16f1"
+  },
+  "settings": {
+    "flags": [
+      "--recycling_steps",
+      "3",
+      "--sampling_steps",
+      "200",
+      "--diffusion_samples",
+      "5",
+      "--sampling_steps_affinity",
+      "200",
+      "--diffusion_samples_affinity",
+      "5",
+      "--max_msa_seqs",
+      "8192",
+      "--output_format",
+      "mmcif"
+    ],
+    "source": "tools/boltz/predict.flags",
+    "not_passed": [
+      "--subsample_msa",
+      "--num_subsampled_msa",
+      "--affinity_mw_correction",
+      "--use_potentials",
+      "--override",
+      "--max_parallel_samples"
+    ]
+  },
+  "sign_convention": {
+    "affinity_pred_value": "log10(IC50 in uM); LOWER = STRONGER binding",
+    "pIC50": "6 - affinity_pred_value",
+    "dG_kcal_per_mol": "(6 - affinity_pred_value) * 1.364",
+    "affinity_probability_binary": "separate classification head, different training data and supervision; report separately, never combine with the regression"
+  }
+}

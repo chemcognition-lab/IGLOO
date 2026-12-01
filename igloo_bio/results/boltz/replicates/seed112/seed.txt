@@ -1,0 +1,2 @@
+112
+# boltz predict --seed for this replicate; flags: --recycling_steps 3 --sampling_steps 200 --diffusion_samples 5 --sampling_steps_affinity 200 --diffusion_samples_affinity 5 --max_msa_seqs 8192 --output_format mmcif

@@ -1,0 +1,28 @@
+# Production `boltz predict` settings. Sourced by every run script so the pilot and
+# the 874 cannot drift apart. Transcribed from the inline copy in run_pilot.sh that
+# pilot array 5997926 actually ran; run_pilot.sh sources this file from now on.
+#
+#   source scripts/configs/boltz/predict.flags   ->  "${BOLTZ_FLAGS[@]}"
+#
+# --seed, --out_dir and --num_workers are per-invocation and are NOT set here.
+BOLTZ_FLAGS=(
+  --recycling_steps 3
+  --sampling_steps 200
+  --diffusion_samples 5
+  --sampling_steps_affinity 200
+  --diffusion_samples_affinity 5
+  --max_msa_seqs 8192
+  --output_format mmcif
+)
+
+# Deliberately NOT passed. Each line is a decision, not an omission:
+#
+#   --subsample_msa          default False; keep the full 7912-sequence alignment
+#   --num_subsampled_msa     a no-op unless --subsample_msa is set
+#   --affinity_mw_correction leaves the raw head output uncorrected
+#   --use_potentials         reported Boltz-2 affinity performance was not produced
+#                            with it; enabling it mid-study makes runs incomparable
+#   --override               discards existing predictions and re-runs everything
+#   --max_parallel_samples   None resolves to `multiplicity` (diffusionv2.py:326),
+#                            i.e. all 5 samples in one parallel batch, which is
+#                            already what we want. Verified in 2.2.1.
