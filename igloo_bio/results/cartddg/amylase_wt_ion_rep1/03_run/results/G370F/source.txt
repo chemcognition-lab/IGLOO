@@ -1,0 +1,2 @@
+attempt=runs/G370/20261004T011502_nfhc_vmr
+exit_code=0

@@ -1,0 +1,2 @@
+attempt=runs/Y67/20261111T235825_lg2losja
+exit_code=0

@@ -1,0 +1,2 @@
+attempt=runs/G187/20261111T121147_o1s_etch
+exit_code=0

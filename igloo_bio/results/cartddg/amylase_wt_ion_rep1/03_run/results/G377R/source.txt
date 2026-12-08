@@ -1,0 +1,2 @@
+attempt=runs/G377/20261004T011502_w_diwpg8
+exit_code=0

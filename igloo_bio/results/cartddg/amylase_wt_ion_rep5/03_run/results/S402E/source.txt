@@ -1,0 +1,2 @@
+attempt=runs/S402/20261111T121210_r54riajg
+exit_code=0

@@ -1,0 +1,2 @@
+attempt=runs/R241/20261013T104319_rfircwq8
+exit_code=0

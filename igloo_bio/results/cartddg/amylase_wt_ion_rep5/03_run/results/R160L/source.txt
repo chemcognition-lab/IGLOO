@@ -1,0 +1,2 @@
+attempt=runs/R160/20261111T121209_she4rrpt
+exit_code=0

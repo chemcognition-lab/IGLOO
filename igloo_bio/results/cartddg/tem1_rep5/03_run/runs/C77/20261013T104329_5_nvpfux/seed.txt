@@ -1,0 +1,2 @@
+628376257
+# -run:constant_seed -run:jran, from DDG_SEED_BASE=5002000 and unit C77

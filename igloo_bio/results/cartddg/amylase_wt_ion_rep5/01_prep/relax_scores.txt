@@ -1,0 +1,23 @@
+amylase_wt_ion_clean_14_0001	-2273.517
+amylase_wt_ion_clean_04_0001	-2270.384
+amylase_wt_ion_clean_08_0001	-2269.493
+amylase_wt_ion_clean_05_0001	-2269.429
+amylase_wt_ion_clean_10_0001	-2269.214
+amylase_wt_ion_clean_11_0001	-2266.818
+amylase_wt_ion_clean_13_0001	-2266.618
+amylase_wt_ion_clean_06_0001	-2266.537
+amylase_wt_ion_clean_02_0001	-2266.367
+amylase_wt_ion_clean_20_0001	-2265.723
+amylase_wt_ion_clean_01_0001	-2265.677
+amylase_wt_ion_clean_09_0001	-2265.480
+amylase_wt_ion_clean_17_0001	-2265.431
+amylase_wt_ion_clean_16_0001	-2264.052
+amylase_wt_ion_clean_19_0001	-2263.783
+amylase_wt_ion_clean_15_0001	-2263.620
+amylase_wt_ion_clean_12_0001	-2261.767
+amylase_wt_ion_clean_03_0001	-2261.626
+amylase_wt_ion_clean_07_0001	-2260.167
+amylase_wt_ion_clean_18_0001	-2260.153
+
+n=20 best=-2273.517 median=-2265.677 worst=-2260.153 spread=13.364
+selected=amylase_wt_ion_clean_14_0001

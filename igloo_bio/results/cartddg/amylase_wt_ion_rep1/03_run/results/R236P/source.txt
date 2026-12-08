@@ -1,0 +1,2 @@
+attempt=runs/R236/20261004T011457_xgfz740r
+exit_code=0

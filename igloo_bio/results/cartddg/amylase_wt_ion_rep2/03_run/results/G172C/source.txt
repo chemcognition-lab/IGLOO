@@ -1,0 +1,2 @@
+attempt=runs/G172/20261111T121128_dirhndh0
+exit_code=0

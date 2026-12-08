@@ -1,0 +1,71 @@
+# ---------------------------------------------------------------- third-party
+# Reinstallable software, venvs and model weights (~12 GB). The pipeline CONFIG
+# that used to live in tools/{cartddg,boltz}/ now lives in scripts/configs/ and
+# IS tracked; only the installs, caches and smoke inputs stay here.
+tools/
+
+# ---------------------------------------------------------------- job output
+# SLURM stdout/stderr, regenerable and noisy. results/ is deliberately NOT
+# ignored: the analysis deliverables under results/*/04_analysis/ are tracked.
+logs/
+
+# ---------------------------------------------------------------- run logs in results/
+# Rosetta's per-call and per-relax-model logs live INSIDE the result trees, so the
+# `logs/` rule above does not reach them: 2,640 files, 2.9 GB, untracked 2026-12-01.
+# They stay on this filesystem; only git stops carrying them.
+#
+# One thing they held that nothing else does: `real_seed=` on line 4 of each
+# rosetta.log is the original seed record for amylase rep1's 425 ddG calls, which
+# ran before -run:constant_seed existed. Those values are preserved in
+# scripts/configs/cartddg/seeds/amylase_wt_ion_rep1.csv (tracked, and rebuildable
+# with seeds/extract_amylase_wt_ion_rep1.py --check) -- but that script reads the
+# logs, so it can only be re-verified where they are still on disk.
+results/**/*.log
+
+# ---------------------------------------------------------------- boltz byproducts
+# Boltz writes per-structure confidence tensors and a processed-input cache beside
+# each prediction. 14,000 files, 2.5 GB, untracked 2026-12-01 because NOTHING in
+# this repository reads them -- collate.py opens only affinity_<jid>.json and
+# confidence_<jid>_model_0.json:
+#   predictions/*/pae_*.npz   287x287 predicted aligned error  (~1.0 GB)
+#   predictions/*/pde_*.npz   287x287 predicted distance error (~0.9 GB)
+#   predictions/*/plddt_*.npz per-residue confidence, 287 floats
+#   predictions/*/pre_affinity_*.npz  the complex handed to the affinity head
+#   processed/constraints/*.npz, processed/mols/*.pkl  derived from the tracked YAMLs
+# They are still on this filesystem; keep them if you ever need to ask WHERE a
+# prediction was uncertain, which the affinity value alone cannot answer.
+#
+# The *_model_*.cif files are deliberately NOT ignored: collate.py gates job
+# completeness on <jid>_model_0.cif and derives the shipped `n_models` column by
+# counting them, so they are an input to a published number, not a byproduct.
+results/**/*.npz
+results/**/*.pkl
+
+# ---------------------------------------------------------------- python
+__pycache__/
+*.pyc
+
+# ---------------------------------------------------------------- retired work
+# ThermoMPNN pipeline, results and logs, retired 2026-11-17. Nothing in the
+# active pipelines reads them. The ThermoMPNN install and its venv stay in
+# tools/ (already ignored) so the venv's absolute paths keep working.
+unused/
+
+# ---------------------------------------------------------------- reproduction sandbox
+# The self-contained re-run tree (built 2026-11-18). Its scripts/ and configs/ are
+# byte-identical COPIES of the tracked originals, and everything else in it is
+# either a symlink to inputs/ and tools/ or regenerable run output (~6.7 GB once the
+# replicates have run). Tracking it would duplicate the pipeline in git and stage
+# gigabytes of results. _build_tree.sh rebuilds it from the originals, so nothing
+# here is lost by ignoring it. See reproduce/README.md.
+reproduce/
+
+# ---------------------------------------------------------------- editor
+.vscode/
+
+# ---------------------------------------------------------------- markdown
+# All Markdown ignored by request (2026-11-17). NOTE: this covers REPRODUCE.md
+# and every hand-written README under results/ and scripts/configs/ -- i.e. the
+# whole written reproducibility record. Add `!REPRODUCE.md` (and `!**/README.md`)
+# below to keep those tracked.
+*.md

@@ -1,0 +1,2 @@
+attempt=runs/A221/20261111T121206_rcikb2_o
+exit_code=0

@@ -1,0 +1,25 @@
+# cartddg2020 prep: unrestrained Cartesian FastRelax (relax.xml) via rosetta_scripts.
+# Frenz et al. 2020, Front Bioeng Biotechnol 8:558247, and the "Frenz et al. flags
+# and options (cartddg2020)" section of
+# https://docs.rosettacommons.org/docs/latest/cartesian-ddG
+#
+# These are the documented prep flags, minus -fa_max_dis (see below).
+#
+# NOT set here, on purpose:
+#   -score:fa_max_dis and the weights file are filled in from env.sh ($FA_MAX_DIS,
+#   $SCORE_WEIGHTS). They must be identical in the relax and the ddG step, so they
+#   live in exactly one place rather than in two files.
+#   -s, -parser:protocol, -out:*, -run:constant_seed and -run:jran are also set by
+#   _relax_one.sh, since they are per-task.
+#
+# DELIBERATELY ABSENT -- do not add:
+#   -relax::constrain_relax_to_start_coords
+#   -relax::coord_constrain_sidechains
+#   -in:auto_setup_metals   (see README "The calcium")
+# The headline change in the Frenz protocol is that all-atom coordinate restraints
+# are removed from prep. The Park 2016 recipe and most older tutorials include them.
+# Adding them back silently reverts this to the previous protocol.
+
+-optimization:default_max_cycles 200
+-in:missing_density_to_jump
+-run:ignore_zero_occupancy false

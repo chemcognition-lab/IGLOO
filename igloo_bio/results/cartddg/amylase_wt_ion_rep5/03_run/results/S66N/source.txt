@@ -1,0 +1,2 @@
+attempt=runs/S66/20261111T121206_1luy47_w
+exit_code=0

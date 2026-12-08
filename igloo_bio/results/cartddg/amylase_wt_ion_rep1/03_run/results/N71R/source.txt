@@ -1,0 +1,2 @@
+attempt=runs/N71/20261004T011452_3_2ifftf
+exit_code=0

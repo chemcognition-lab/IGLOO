@@ -1,0 +1,810 @@
+<title>TEM-1 Scan Readout</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one scanned column -- summary tiles, then the three questions, then the
+   per-mutation heatmaps. Neutrals and series hues are the dataviz reference
+   palette, unchanged; the diverging red arm is interpolated from its documented
+   pole (#e34948 / #e66767) because only the blue ramp is tabulated there. */
+:root {
+  --plane: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --ink-3: #898781;
+  --rule: #e7e6e2;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --good: #0ca30c;
+  --crit: #d03b3b;
+  --dv-mid: #f0efec;
+  --dv-b1: #dce9fb; --dv-b2: #b7d3f6; --dv-b3: #86b6ef; --dv-b4: #3987e5; --dv-b5: #1c5cab;
+  --dv-r1: #fbe0df; --dv-r2: #f5bdbc; --dv-r3: #ee9290; --dv-r4: #e34948; --dv-r5: #a62b2a;
+  --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --plane: #0d0d0d; --surface: #1a1a19;
+    --ink: #ffffff; --ink-2: #c3c2b7; --ink-3: #898781; --rule: #2e2e2b;
+    --series-1: #3987e5; --series-2: #d95926;
+    --good: #0ca30c; --crit: #d03b3b;
+    --dv-mid: #383835;
+    --dv-b1: #27424f; --dv-b2: #1c5cab; --dv-b3: #2a78d6; --dv-b4: #3987e5; --dv-b5: #86b6ef;
+    --dv-r1: #4a2e2c; --dv-r2: #8f3a38; --dv-r3: #c04442; --dv-r4: #e34948; --dv-r5: #e66767;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --plane: #0d0d0d; --surface: #1a1a19;
+  --ink: #ffffff; --ink-2: #c3c2b7; --ink-3: #898781; --rule: #2e2e2b;
+  --series-1: #3987e5; --series-2: #d95926;
+  --good: #0ca30c; --crit: #d03b3b;
+  --dv-mid: #383835;
+  --dv-b1: #27424f; --dv-b2: #1c5cab; --dv-b3: #2a78d6; --dv-b4: #3987e5; --dv-b5: #86b6ef;
+  --dv-r1: #4a2e2c; --dv-r2: #8f3a38; --dv-r3: #c04442; --dv-r4: #e34948; --dv-r5: #e66767;
+  color-scheme: dark;
+}
+
+body { background: var(--plane); color: var(--ink); font-family: var(--font-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 40px 72px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 0.95rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-display); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.lede { color: var(--ink-2); font-size: 1.0625rem; line-height: 1.55; max-width: 64ch; }
+.note { color: var(--ink-2); font-size: 0.875rem; line-height: 1.5; max-width: 72ch; }
+.micro { color: var(--ink-3); font-size: 0.78rem; line-height: 1.45; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+header.page { display: flex; flex-direction: column; gap: 12px; margin-bottom: 36px; }
+header.page .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+/* summary */
+.summary { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch; margin-bottom: 40px; }
+@media (max-width: 760px) { .summary { grid-template-columns: 1fr; } }
+.hero { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; justify-content: center; min-width: 0; }
+.hero .fig { font-family: var(--font-display); font-size: clamp(2.75rem, 2rem + 4vw, 4rem);
+  font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.tiles { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; min-width: 0; }
+@media (max-width: 420px) { .tiles { grid-template-columns: 1fr; } }
+.tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile .v { font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; line-height: 1.1; }
+.tile .k { font-size: 0.75rem; color: var(--ink-2); line-height: 1.35; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; font-weight: 600;
+  font-family: var(--font-display); letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* cards */
+section.block { margin-bottom: 44px; }
+section.block > .head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 18px 20px 20px; min-width: 0; }
+.card + .card { margin-top: 16px; }
+.grid2 { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.card .chead { display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.card .csub { color: var(--ink-3); font-size: 0.78rem; margin-bottom: 14px; line-height: 1.45; }
+.tbtn { font-family: var(--font-display); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--ink-2); background: transparent; border: 1px solid var(--rule);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.tbtn:hover { color: var(--ink); border-color: var(--ink-3); }
+.tbtn:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* legend */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; }
+.legend .item { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; color: var(--ink-2); }
+.legend .swatch { width: 11px; height: 11px; border-radius: 3px; }
+
+/* charts */
+svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+svg.chart text { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.axis-line { stroke: var(--rule); stroke-width: 1; }
+.grid-line { stroke: var(--rule); stroke-width: 1; }
+.zero-line { stroke: var(--ink-3); stroke-width: 1; }
+.tick { fill: var(--ink-3); font-size: 10px; }
+.cat { fill: var(--ink-2); font-size: 11px; font-family: var(--font-body) !important; }
+.dlabel { fill: var(--ink); font-size: 10px; font-weight: 500; }
+.ring { stroke: var(--surface); stroke-width: 2; }
+.hit { fill: transparent; cursor: pointer; }
+.hit:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
+
+/* heatmap */
+.hm-scroll { overflow-x: auto; }
+.hm { display: grid; gap: 2px; min-width: 520px; }
+.hm .cell { aspect-ratio: 1; border-radius: 2px; background: var(--dv-mid); cursor: pointer; }
+.hm .cell.empty { background: transparent; }
+.hm .cell:hover, .hm .cell:focus-visible { outline: 2px solid var(--ink); outline-offset: -1px; }
+.hm .rl, .hm .cl { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3);
+  display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+.hm .rl { justify-content: flex-end; padding-right: 6px; white-space: nowrap; }
+.hm .cl { justify-content: center; }
+.hm .rl b { color: var(--ink-2); font-weight: 500; }
+.hm .rl .warn { color: var(--crit); font-weight: 700; }
+.scale { display: flex; align-items: center; gap: 2px; margin-top: 12px; flex-wrap: wrap; }
+.scale .sw { width: 22px; height: 11px; border-radius: 2px; }
+.scale .lab { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-3); margin-inline: 6px; }
+
+/* tooltip */
+#tip { position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .09s;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 7px; padding: 9px 11px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.14); max-width: 280px; }
+#tip .tv { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 500; color: var(--ink);
+  font-variant-numeric: tabular-nums; }
+#tip .tk { font-size: 0.75rem; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+#tip .tw { font-size: 0.72rem; color: var(--crit); margin-top: 4px; line-height: 1.35; }
+#tip .key { display: inline-block; width: 12px; height: 2px; vertical-align: middle;
+  margin-right: 6px; border-radius: 1px; }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; margin-top: 4px; }
+table { border-collapse: collapse; font-size: 0.8rem; width: 100%; }
+caption { text-align: left; font-size: 0.78rem; color: var(--ink-3); padding-bottom: 8px; }
+th, td { text-align: right; padding: 5px 9px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-family: var(--font-display); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--ink-3); }
+td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+td.t { font-family: var(--font-body); color: var(--ink); }
+tbody tr:hover td { color: var(--ink); }
+
+footer.page { border-top: 1px solid var(--rule); padding-top: 18px; display: flex;
+  flex-direction: column; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="page">
+    <p class="eyebrow">Rosetta cartesian_ddg &middot; Boltz-2 affinity</p>
+    <h1>TEM-1 saturation scan readout</h1>
+    <p class="lede">Do the 34 positions that integrated gradients flagged as important
+      behave differently from the control set when mutated? Two independent
+      predictors, 874 jobs, tested with the residue as the unit of replication.</p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="summary">
+    <div class="hero">
+      <p class="eyebrow">IG class contrast</p>
+      <p class="fig" id="heroFig">&mdash;</p>
+      <p class="note" id="heroNote"></p>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <section class="block">
+    <div class="head">
+      <p class="eyebrow">01 &middot; The comparison that works</p>
+      <h2>What separates the positions</h2>
+      <p class="note">The same 34 positions, partitioned three ways. Each point is the
+        difference between the partition's two groups, with a 95% interval; the vertical
+        rule is no difference. Binding and stability carry different units, so they are
+        separate charts and are never plotted on a shared axis.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="chead"><h3>Binding effect</h3>
+          <button class="tbtn" data-toggle="splitBind">Table</button></div>
+        <p class="csub">Difference in mean &Delta;affinity, log<sub>10</sub>(IC<sub>50</sub>/&micro;M).
+          Positive = the group binds more weakly when mutated.</p>
+        <div id="splitBind"></div>
+      </div>
+      <div class="card">
+        <div class="chead"><h3>Stability effect</h3>
+          <button class="tbtn" data-toggle="splitStab">Table</button></div>
+        <p class="csub">Difference in mean &Delta;&Delta;G, kcal/mol, trusted subset.
+          Positive = the group destabilises more when mutated.</p>
+        <div id="splitStab"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="head">
+      <p class="eyebrow">02 &middot; Residue by residue</p>
+      <h2>Every position, by IG class</h2>
+      <p class="note">One point per position, averaging its 19 substitutions. If the
+        classes separated, the two colours would occupy different parts of each row.
+        Rings mark positions carrying a functional annotation.</p>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>Binding, by dataset and substrate</h3>
+        <button class="tbtn" data-toggle="stripBind">Table</button></div>
+      <p class="csub">Rosetta is substrate-independent, so Stiffler_2015 appears twice here
+        and once below.</p>
+      <div id="stripBindLegend" class="legend"></div>
+      <div id="stripBind"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>Stability, by dataset</h3>
+        <button class="tbtn" data-toggle="stripStab">Table</button></div>
+      <p class="csub">Trusted subset. P219 and C77 are absent: every substitution there is
+        artifact-contaminated.</p>
+      <div id="stripStabLegend" class="legend"></div>
+      <div id="stripStab"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="head">
+      <p class="eyebrow">03 &middot; Why nothing reaches significance</p>
+      <h2>The design could only have caught a much larger effect</h2>
+      <p class="note">Each bar is the observed class gap as a fraction of the smallest gap
+        this design could detect &mdash; 80% power at five positions per arm. A bar would
+        have to reach the rule at 1.0 to be detectable at all.</p>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>Observed gap &divide; minimum detectable effect</h3>
+        <button class="tbtn" data-toggle="power">Table</button></div>
+      <p class="csub">Computed from each comparison's own position-level spread, so the
+        threshold is specific to that dataset and axis.</p>
+      <div id="power"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="head">
+      <p class="eyebrow">04 &middot; Per-mutation detail</p>
+      <h2>Every substitution at every position</h2>
+      <p class="note">Rows are positions in Ambler numbering, columns the 20 amino acids.
+        The wild-type cell is blank on the diagonal, so each row holds 19 values. Gray is
+        indistinguishable from wild type; warm is deleterious, cool is beneficial.</p>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>Rosetta &Delta;&Delta;G &middot; 646 mutations</h3>
+        <button class="tbtn" data-toggle="hmCartTbl">Table</button></div>
+      <p class="csub" id="hmCartSub"></p>
+      <div class="hm-scroll"><div class="hm" id="hmCart"></div></div>
+      <div class="scale" id="hmCartScale"></div>
+      <div id="hmCartTbl"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><h3>Boltz-2 &Delta;affinity &middot; 874 jobs</h3>
+        <button class="tbtn" data-toggle="hmBoltzTbl">Table</button></div>
+      <p class="csub" id="hmBoltzSub"></p>
+      <div id="hmBoltz"></div>
+      <div class="scale" id="hmBoltzScale"></div>
+      <div id="hmBoltzTbl"></div>
+    </div>
+  </section>
+
+  <footer class="page">
+    <p class="micro" id="foot1"></p>
+    <p class="micro">Positive is deleterious on both scales. &Delta;affinity is
+      log<sub>10</sub>(IC<sub>50</sub>) against a five-seed wild-type baseline, not pIC<sub>50</sub>;
+      &Delta;&Delta;G uses the 2.94 REU divisor. Every p-value and interval treats the
+      residue as the unit of replication.</p>
+  </footer>
+</div>
+
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script id="viz-data" type="application/json">/*__DATA__*/</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("viz-data").textContent);
+  var AAS = D.aas, S = D.stats;
+  var fmt = function (v, n) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(n); };
+  var fmtP = function (p) { return p < 0.0001 ? "<0.0001" : p.toFixed(4); };
+  var el = function (t, c, txt) {
+    var e = document.createElement(t);
+    if (c) e.className = c;
+    if (txt != null) e.textContent = txt;
+    return e;
+  };
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var sv = function (t, attrs) {
+    var e = document.createElementNS(SVGNS, t);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  };
+
+  /* ---------- tooltip ---------- */
+  var tip = document.getElementById("tip");
+  function showTip(ev, value, label, warn, keyColor) {
+    tip.replaceChildren();
+    var v = el("div", "tv");
+    if (keyColor) {
+      var k = el("span", "key");
+      k.style.background = keyColor;
+      v.appendChild(k);
+    }
+    v.appendChild(document.createTextNode(value));
+    tip.appendChild(v);
+    if (label) tip.appendChild(el("div", "tk", label));
+    if (warn) tip.appendChild(el("div", "tw", warn));
+    tip.style.opacity = "1";
+    tip.setAttribute("aria-hidden", "false");
+    moveTip(ev);
+  }
+  function moveTip(ev) {
+    var r = tip.getBoundingClientRect();
+    var x = (ev.clientX || 0) + 14, y = (ev.clientY || 0) - r.height - 10;
+    if (x + r.width > window.innerWidth - 8) x = (ev.clientX || 0) - r.width - 14;
+    if (y < 8) y = (ev.clientY || 0) + 18;
+    tip.style.left = Math.max(8, x) + "px";
+    tip.style.top = y + "px";
+  }
+  function hideTip() { tip.style.opacity = "0"; tip.setAttribute("aria-hidden", "true"); }
+  function bindTip(node, value, label, warn, keyColor) {
+    node.addEventListener("pointerenter", function (e) { showTip(e, value, label, warn, keyColor); });
+    node.addEventListener("pointermove", moveTip);
+    node.addEventListener("pointerleave", hideTip);
+    node.addEventListener("focus", function () {
+      var b = node.getBoundingClientRect();
+      showTip({ clientX: b.left + b.width / 2, clientY: b.top }, value, label, warn, keyColor);
+    });
+    node.addEventListener("blur", hideTip);
+    if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "0");
+  }
+  window.addEventListener("scroll", hideTip, { passive: true });
+
+  /* ---------- header + summary ---------- */
+  var meta = document.getElementById("meta");
+  [["4 datasets", null], [S.positions + " positions", null],
+   [S.mutations + " mutations", null], [S.jobs + " affinity jobs", null]].forEach(function (p) {
+    var e = el("span", "pill");
+    e.appendChild(el("span", null, p[0]));
+    meta.appendChild(e);
+  });
+
+  document.getElementById("heroFig").textContent = S.classTestsSig + " of " + S.classTests;
+  document.getElementById("heroNote").textContent =
+    "dataset × axis tests comparing the high and control sets that reach p < 0.05. "
+    + "Neither predictor distinguishes them, on binding or on stability, under any "
+    + "proline filter. With five positions per arm this is a limit of the design, not "
+    + "evidence that the sets are alike.";
+
+  var actBind = D.splits.filter(function (r) {
+    return r.axis === "binding" && r.split === "Catalytic / substrate-binding";
+  })[0];
+  var clsBind = D.splits.filter(function (r) {
+    return r.axis === "binding" && r.split === "IG class = high";
+  })[0];
+  var tiles = [
+    { v: fmt(actBind.diff, 3), k: "Binding gap for catalytic and substrate-binding residues, p " + fmtP(actBind.p) + " — the partition that does separate" },
+    { v: fmt(clsBind.diff, 3), k: "Binding gap for the IG class split, p " + fmtP(clsBind.p) },
+    { v: S.annotated + " of " + S.positions, k: "Positions carrying a functional annotation; " + S.active + " are catalytic or substrate-binding" },
+    { v: "5 + 5", k: "Positions per arm in each dataset — 18 to 20 would be needed for the effects in play" }
+  ];
+  var tw = document.getElementById("tiles");
+  tiles.forEach(function (t) {
+    var c = el("div", "tile");
+    c.appendChild(el("div", "v mono", t.v));
+    c.appendChild(el("div", "k", t.k));
+    tw.appendChild(c);
+  });
+
+  document.getElementById("foot1").textContent =
+    "Derived from boltz2_job_manifest.csv joined to both result sets: " + S.jobs
+    + "/" + S.jobs + " affinity jobs matched on job_id and " + S.mutations + "/" + S.mutations
+    + " mutations matched on (position_ref, mut_aa), with the identity fields cross-checked.";
+
+  /* ---------- generic: table builder ---------- */
+  function buildTable(container, caption, cols, rows) {
+    var w = el("div", "tbl-wrap");
+    var t = el("table");
+    var cap = el("caption", null, caption);
+    t.appendChild(cap);
+    var thead = el("thead"), tr = el("tr");
+    cols.forEach(function (c) { tr.appendChild(el("th", null, c)); });
+    thead.appendChild(tr);
+    t.appendChild(thead);
+    var tb = el("tbody");
+    rows.forEach(function (r) {
+      var row = el("tr");
+      r.forEach(function (v, i) {
+        row.appendChild(el("td", i === 0 ? "t" : null, v));
+      });
+      tb.appendChild(row);
+    });
+    t.appendChild(tb);
+    w.appendChild(t);
+    container.appendChild(w);
+    w.hidden = true;
+    return w;
+  }
+  document.querySelectorAll("[data-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var host = document.getElementById(b.getAttribute("data-toggle"));
+      var tbl = host.querySelector(".tbl-wrap");
+      var chart = host.querySelector("svg.chart, .hm-scroll, .hm-facets");
+      if (!tbl) return;
+      var showing = !tbl.hidden;
+      tbl.hidden = showing;
+      if (chart) chart.hidden = !showing;
+      b.textContent = showing ? "Table" : (chart ? "Chart" : "Hide table");
+    });
+  });
+
+  /* ---------- chart 1: effect size by split (dot + 95% CI) ---------- */
+  function splitChart(hostId, axis, unit, dec) {
+    var host = document.getElementById(hostId);
+    var rows = D.splits.filter(function (r) { return r.axis === axis; });
+    var W = 480, rowH = 58, padL = 200, padR = 60, padT = 26, padB = 34;
+    var H = padT + rows.length * rowH + padB;
+    var lo = Math.min(0, Math.min.apply(null, rows.map(function (r) { return r.lo; })));
+    var hi = Math.max(0, Math.max.apply(null, rows.map(function (r) { return r.hi; })));
+    var span = hi - lo || 1;
+    lo -= span * 0.08; hi += span * 0.08;
+    var x = function (v) { return padL + (v - lo) / (hi - lo) * (W - padL - padR); };
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, class: "chart",
+      role: "img", "aria-label": "Difference with 95% interval for three partitions, " + axis });
+
+    [lo, (lo + hi) / 2, hi].forEach(function (v) {
+      svg.appendChild(sv("line", { x1: x(v), x2: x(v), y1: padT - 6, y2: H - padB, class: "grid-line" }));
+      var t = sv("text", { x: x(v), y: H - padB + 14, class: "tick", "text-anchor": "middle" });
+      t.textContent = v.toFixed(dec);
+      svg.appendChild(t);
+    });
+    svg.appendChild(sv("line", { x1: x(0), x2: x(0), y1: padT - 6, y2: H - padB, class: "zero-line" }));
+    var zl = sv("text", { x: x(0), y: padT - 12, class: "tick", "text-anchor": "middle" });
+    zl.textContent = "no difference";
+    svg.appendChild(zl);
+
+    rows.forEach(function (r, i) {
+      var cy = padT + i * rowH + rowH / 2;
+      var sig = r.p < 0.05;
+      var col = sig ? "var(--series-1)" : "var(--ink-3)";
+      var lab = sv("text", { x: padL - 12, y: cy - 4, class: "cat", "text-anchor": "end" });
+      lab.textContent = r.split;
+      svg.appendChild(lab);
+      var sub = sv("text", { x: padL - 12, y: cy + 10, class: "tick", "text-anchor": "end" });
+      sub.textContent = "n=" + r.na + " vs " + r.nb;
+      svg.appendChild(sub);
+
+      svg.appendChild(sv("line", { x1: x(r.lo), x2: x(r.hi), y1: cy, y2: cy,
+        stroke: col, "stroke-width": 2, "stroke-linecap": "round" }));
+      [r.lo, r.hi].forEach(function (v) {
+        svg.appendChild(sv("line", { x1: x(v), x2: x(v), y1: cy - 5, y2: cy + 5,
+          stroke: col, "stroke-width": 2, "stroke-linecap": "round" }));
+      });
+      var dot = sv("circle", { cx: x(r.diff), cy: cy, r: 5.5, fill: col, class: "ring" });
+      svg.appendChild(dot);
+
+      var vl = sv("text", { x: W - padR + 8, y: cy + 4, class: "dlabel" });
+      vl.textContent = fmt(r.diff, dec);
+      svg.appendChild(vl);
+
+      var hit = sv("rect", { x: padL, y: cy - rowH / 2 + 4, width: W - padL - padR,
+        height: rowH - 8, class: "hit", role: "img" });
+      hit.setAttribute("aria-label", r.split + " " + fmt(r.diff, dec) + " " + unit + ", p " + fmtP(r.p));
+      bindTip(hit, fmt(r.diff, dec) + " " + unit,
+        r.split + " vs the rest · 95% interval " + fmt(r.lo, dec) + " to " + fmt(r.hi, dec)
+        + " · p " + fmtP(r.p) + " · " + r.na + " vs " + r.nb + " positions",
+        sig ? null : "Interval crosses zero — no detectable difference", col);
+      svg.appendChild(hit);
+    });
+    host.appendChild(svg);
+    buildTable(host, "Difference between each partition's groups, " + unit + ".",
+      ["Partition", "Diff", "95% low", "95% high", "t", "p", "n in", "n out"],
+      rows.map(function (r) {
+        return [r.split, fmt(r.diff, dec), fmt(r.lo, dec), fmt(r.hi, dec),
+          fmt(r.t, 2), fmtP(r.p), String(r.na), String(r.nb)];
+      }));
+  }
+  splitChart("splitBind", "binding", "log₁₀ IC₅₀", 3);
+  splitChart("splitStab", "stability", "kcal/mol", 2);
+
+  /* ---------- chart 2: per-position strip by class ---------- */
+  function legendFor(hostId) {
+    var h = document.getElementById(hostId);
+    [["high", "var(--series-1)"], ["control", "var(--series-2)"]].forEach(function (p) {
+      var i = el("div", "item");
+      var s = el("span", "swatch");
+      s.style.background = p[1];
+      i.appendChild(s);
+      i.appendChild(el("span", null, "IG class " + p[0]));
+      h.appendChild(i);
+    });
+    var i2 = el("div", "item");
+    var s2 = el("span", "swatch");
+    s2.style.background = "transparent";
+    s2.style.border = "2px solid var(--ink-2)";
+    s2.style.borderRadius = "50%";
+    i2.appendChild(s2);
+    i2.appendChild(el("span", null, "carries a functional annotation"));
+    h.appendChild(i2);
+  }
+  function stripChart(hostId, kind) {
+    var host = document.getElementById(hostId);
+    var bands = [], key = {};
+    D.strip.forEach(function (r) {
+      var k = kind === "bind" ? r.ds + " · " + r.lig : r.ds;
+      if (kind === "stab" && r.ddg == null) return;
+      if (!key[k]) { key[k] = []; bands.push(k); }
+      if (kind === "stab" && key[k].some(function (q) { return q.pos === r.pos; })) return;
+      key[k].push(r);
+    });
+    var W = 760, rowH = 46, padL = 168, padR = 26, padT = 24, padB = 36;
+    var H = padT + bands.length * rowH + padB;
+    var vals = [];
+    bands.forEach(function (b) {
+      key[b].forEach(function (r) { vals.push(kind === "bind" ? r.daff : r.ddg); });
+    });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var span = hi - lo || 1;
+    lo -= span * 0.06; hi += span * 0.06;
+    var dec = kind === "bind" ? 3 : 2;
+    var unit = kind === "bind" ? "log₁₀ IC₅₀" : "kcal/mol";
+    var x = function (v) { return padL + (v - lo) / (hi - lo) * (W - padL - padR); };
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, class: "chart", role: "img",
+      "aria-label": "Per-position " + (kind === "bind" ? "binding" : "stability")
+        + " effect, coloured by IG class" });
+
+    var nt = 5;
+    for (var i = 0; i < nt; i++) {
+      var v = lo + (hi - lo) * i / (nt - 1);
+      svg.appendChild(sv("line", { x1: x(v), x2: x(v), y1: padT - 4, y2: H - padB, class: "grid-line" }));
+      var t = sv("text", { x: x(v), y: H - padB + 14, class: "tick", "text-anchor": "middle" });
+      t.textContent = v.toFixed(dec);
+      svg.appendChild(t);
+    }
+    if (lo < 0 && hi > 0) {
+      svg.appendChild(sv("line", { x1: x(0), x2: x(0), y1: padT - 4, y2: H - padB, class: "zero-line" }));
+      var z = sv("text", { x: x(0), y: padT - 10, class: "tick", "text-anchor": "middle" });
+      z.textContent = "wild type";
+      svg.appendChild(z);
+    }
+    var ax = sv("text", { x: W - padR, y: H - padB + 28, class: "tick", "text-anchor": "end" });
+    ax.textContent = unit;
+    svg.appendChild(ax);
+
+    bands.forEach(function (b, bi) {
+      var cy = padT + bi * rowH + rowH / 2;
+      svg.appendChild(sv("line", { x1: padL, x2: W - padR, y1: cy, y2: cy, class: "axis-line" }));
+      var lab = sv("text", { x: padL - 12, y: cy + 4, class: "cat", "text-anchor": "end" });
+      lab.textContent = b;
+      svg.appendChild(lab);
+      key[b].forEach(function (r) {
+        var v = kind === "bind" ? r.daff : r.ddg;
+        var col = r.cls === "high" ? "var(--series-1)" : "var(--series-2)";
+        var jitter = (r.pos % 3 - 1) * 5;
+        var g = sv("g", {});
+        if (r.annot) {
+          g.appendChild(sv("circle", { cx: x(v), cy: cy + jitter, r: 7,
+            fill: "none", stroke: col, "stroke-width": 2 }));
+        }
+        g.appendChild(sv("circle", { cx: x(v), cy: cy + jitter, r: 4.5,
+          fill: r.annot ? "var(--surface)" : col, class: "ring" }));
+        if (r.annot) {
+          g.appendChild(sv("circle", { cx: x(v), cy: cy + jitter, r: 2.2, fill: col }));
+        }
+        var hit = sv("circle", { cx: x(v), cy: cy + jitter, r: 12, class: "hit", role: "img" });
+        var name = r.wt + r.pos;
+        hit.setAttribute("aria-label", name + " " + fmt(v, dec) + " " + unit + ", class " + r.cls);
+        bindTip(hit, fmt(v, dec) + " " + unit,
+          name + " · class " + r.cls + " · " + r.burial
+          + " (rSASA " + r.rsasa.toFixed(2) + ")" + (r.annot ? " · " + r.annot : "")
+          + (r.elem && r.elem !== "-" ? " · " + r.elem : ""),
+          null, col);
+        g.appendChild(hit);
+        svg.appendChild(g);
+      });
+    });
+    host.appendChild(svg);
+    var rows = [];
+    bands.forEach(function (b) {
+      key[b].slice().sort(function (p, q) {
+        return (kind === "bind" ? p.daff - q.daff : p.ddg - q.ddg);
+      }).forEach(function (r) {
+        rows.push([b + " — " + r.wt + r.pos, r.cls,
+          fmt(kind === "bind" ? r.daff : r.ddg, dec), r.burial,
+          r.rsasa.toFixed(2), r.annot || "—"]);
+      });
+    });
+    buildTable(host, "Per-position mean, " + unit + ", sorted most tolerant first in each row.",
+      ["Position", "Class", kind === "bind" ? "Δaffinity" : "ΔΔG",
+        "Burial", "rSASA", "Annotation"], rows);
+  }
+  legendFor("stripBindLegend");
+  legendFor("stripStabLegend");
+  stripChart("stripBind", "bind");
+  stripChart("stripStab", "stab");
+
+  /* ---------- chart 3: power ---------- */
+  (function () {
+    var host = document.getElementById("power");
+    var rows = D.power.slice().sort(function (a, b) { return b.ratio - a.ratio; });
+    var W = 760, rowH = 30, padL = 230, padR = 64, padT = 28, padB = 34;
+    var H = padT + rows.length * rowH + padB;
+    var hi = Math.max(1.08, Math.max.apply(null, rows.map(function (r) { return r.ratio; })) * 1.12);
+    var x = function (v) { return padL + v / hi * (W - padL - padR); };
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, class: "chart", role: "img",
+      "aria-label": "Observed class gap as a fraction of the minimum detectable effect" });
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+      svg.appendChild(sv("line", { x1: x(v), x2: x(v), y1: padT - 6, y2: H - padB, class: "grid-line" }));
+      var t = sv("text", { x: x(v), y: H - padB + 14, class: "tick", "text-anchor": "middle" });
+      t.textContent = v.toFixed(2);
+      svg.appendChild(t);
+    });
+    svg.appendChild(sv("line", { x1: x(1), x2: x(1), y1: padT - 6, y2: H - padB,
+      stroke: "var(--crit)", "stroke-width": 2 }));
+    var thr = sv("text", { x: x(1), y: padT - 12, class: "tick", "text-anchor": "middle",
+      fill: "var(--crit)" });
+    thr.textContent = "detection threshold";
+    svg.appendChild(thr);
+
+    rows.forEach(function (r, i) {
+      var y = padT + i * rowH;
+      var bh = 14;
+      var lab = sv("text", { x: padL - 12, y: y + bh + 1, class: "cat", "text-anchor": "end" });
+      lab.textContent = r.ds.replace("_", " ") + " · " + (r.lig || "stability");
+      svg.appendChild(lab);
+      var w = Math.max(2, x(r.ratio) - padL);
+      svg.appendChild(sv("rect", { x: padL, y: y + bh / 2 - 1, width: w, height: bh,
+        rx: 4, fill: "var(--series-1)", "fill-opacity": "0.88" }));
+      var vl = sv("text", { x: padL + w + 8, y: y + bh + 1, class: "dlabel" });
+      vl.textContent = r.ratio.toFixed(2) + "×";
+      svg.appendChild(vl);
+      var hit = sv("rect", { x: padL, y: y, width: W - padL - padR, height: rowH - 2,
+        class: "hit", role: "img" });
+      var u = r.axis === "binding" ? "log₁₀ IC₅₀" : "kcal/mol";
+      var dec = r.axis === "binding" ? 3 : 2;
+      hit.setAttribute("aria-label", r.ds + " " + (r.lig || "stability") + " "
+        + r.ratio.toFixed(2) + " times the minimum detectable effect");
+      bindTip(hit, r.ratio.toFixed(2) + "× the detectable minimum",
+        r.ds.replace("_", " ") + " · " + (r.lig || "stability")
+        + " · observed gap " + fmt(r.signed, dec) + " " + u
+        + " · needs " + r.mde.toFixed(dec) + " " + u + " · p " + fmtP(r.p),
+        r.ratio < 1 ? "Below the threshold — undetectable at this sample size" : null,
+        "var(--series-1)");
+      svg.appendChild(hit);
+    });
+    host.appendChild(svg);
+    buildTable(host, "Observed class gap against the minimum detectable effect, 80% power at five positions per arm.",
+      ["Comparison", "Axis", "Observed", "Detectable min", "Ratio", "p"],
+      rows.map(function (r) {
+        var dec = r.axis === "binding" ? 3 : 2;
+        return [r.ds.replace("_", " ") + (r.lig ? " · " + r.lig : ""), r.axis,
+          fmt(r.signed, dec), r.mde.toFixed(dec), r.ratio.toFixed(2) + "×", fmtP(r.p)];
+      }));
+  })();
+
+  /* ---------- heatmaps ---------- */
+  function bucket(v, negMax, posMax) {
+    if (v === 0) return "mid";
+    if (v < 0) {
+      var f = Math.min(1, Math.abs(v) / negMax);
+      return "b" + Math.min(5, Math.max(1, Math.ceil(f * 5)));
+    }
+    var g = Math.min(1, v / posMax);
+    return "r" + Math.min(5, Math.max(1, Math.ceil(g * 5)));
+  }
+  function cellColor(b) {
+    return b === "mid" ? "var(--dv-mid)" : "var(--dv-" + b + ")";
+  }
+  function scaleBar(hostId, negMax, posMax, unit, dec) {
+    var h = document.getElementById(hostId);
+    h.replaceChildren();
+    var l = el("span", "lab", "≤ " + fmt(-negMax, dec));
+    h.appendChild(l);
+    ["b5", "b4", "b3", "b2", "b1", "mid", "r1", "r2", "r3", "r4", "r5"].forEach(function (b) {
+      var s = el("span", "sw");
+      s.style.background = cellColor(b);
+      h.appendChild(s);
+    });
+    h.appendChild(el("span", "lab", "≥ " + fmt(posMax, dec) + " " + unit));
+    var mid = el("span", "lab", "· gray = wild type");
+    h.appendChild(mid);
+  }
+  function heatGrid(hostEl, rows, negMax, posMax, unit, dec, labelFn, warnFn) {
+    var g = el("div", "hm");
+    g.style.gridTemplateColumns = "minmax(56px, auto) repeat(" + AAS.length + ", minmax(14px, 1fr))";
+    g.appendChild(el("div"));
+    AAS.forEach(function (a) { g.appendChild(el("div", "cl", a)); });
+    rows.forEach(function (r) {
+      var rl = el("div", "rl");
+      var warn = warnFn ? warnFn(r) : null;
+      var b = el("b", null, r.wt + r.pos);
+      rl.appendChild(b);
+      if (warn) {
+        var w = el("span", "warn", " ✱");
+        rl.appendChild(w);
+      }
+      g.appendChild(rl);
+      AAS.forEach(function (a) {
+        var v = r.cells[a];
+        if (v == null) {
+          var e = el("div", "cell empty");
+          e.title = "";
+          g.appendChild(e);
+          return;
+        }
+        var c = el("div", "cell");
+        c.style.background = cellColor(bucket(v, negMax, posMax));
+        var flags = r.flags && r.flags[a] ? r.flags[a].join("; ") : null;
+        bindTip(c, fmt(v, dec) + " " + unit, labelFn(r, a), flags || warn);
+        g.appendChild(c);
+      });
+    });
+    hostEl.appendChild(g);
+    return g;
+  }
+
+  /* cartddg heatmap */
+  (function () {
+    var negMax = 2.5, posMax = 10;
+    document.getElementById("hmCartSub").textContent =
+      "Clamped at ±10 kcal/mol, which is also the outlier threshold — 15 of 646 "
+      + "values exceed it and show at the scale end. ✱ marks a position where every "
+      + "substitution is artifact-contaminated: P219 is a wild-type proline, C77 a "
+      + "disulfide cysteine.";
+    var host = document.getElementById("hmCart");
+    var sc = el("div", "hm-scroll");
+    heatGrid(sc, D.heatCart, negMax, posMax, "kcal/mol", 2,
+      function (r, a) {
+        return r.wt + r.pos + a + " · class " + r.cls + " · " + r.burial
+          + (r.annot ? " · " + r.annot : "");
+      },
+      function (r) { return r.allBad ? "Every substitution here is artifact-contaminated" : null; });
+    host.appendChild(sc);
+    scaleBar("hmCartScale", negMax, posMax, "kcal/mol", 1);
+    var rows = [];
+    D.heatCart.forEach(function (r) {
+      AAS.forEach(function (a) {
+        if (r.cells[a] == null) return;
+        rows.push([r.wt + r.pos + a, r.cls, fmt(r.cells[a], 3), r.burial,
+          r.annot || "—", r.flags && r.flags[a] ? r.flags[a].join("; ") : "—"]);
+      });
+    });
+    buildTable(document.getElementById("hmCartTbl"),
+      "All 646 Rosetta ΔΔG values, kcal/mol.",
+      ["Mutation", "Class", "ΔΔG", "Burial", "Annotation", "QC"], rows);
+  })();
+
+  /* boltz2 heatmaps, faceted by ligand */
+  (function () {
+    var negMax = 0.3, posMax = 0.8;
+    document.getElementById("hmBoltzSub").textContent =
+      "One facet per substrate, on a shared scale so the panels compare directly. "
+      + "Clamped at +0.8; A237P reaches +1.67. Each facet names its own wild-type "
+      + "noise floor — values inside it are not a direction.";
+    var host = document.getElementById("hmBoltz");
+    var facets = el("div", "hm-facets");
+    Object.keys(D.heatBoltz).sort().forEach(function (lig) {
+      var h = el("h3", null, lig);
+      h.style.fontSize = "0.85rem";
+      h.style.marginTop = "18px";
+      facets.appendChild(h);
+      var sub = el("p", "csub", "wild-type noise floor ±"
+        + D.wtNoise[lig].toFixed(3) + " log₁₀ IC₅₀ · "
+        + D.heatBoltz[lig].length + " positions");
+      sub.style.marginBottom = "8px";
+      facets.appendChild(sub);
+      var sc = el("div", "hm-scroll");
+      heatGrid(sc, D.heatBoltz[lig], negMax, posMax, "log₁₀ IC₅₀", 3,
+        function (r, a) {
+          return r.wt + r.pos + a + " · " + lig + " · class " + r.cls
+            + (r.annot ? " · " + r.annot : "");
+        }, null);
+      facets.appendChild(sc);
+    });
+    host.appendChild(facets);
+    scaleBar("hmBoltzScale", negMax, posMax, "log₁₀ IC₅₀", 2);
+    var rows = [];
+    Object.keys(D.heatBoltz).sort().forEach(function (lig) {
+      D.heatBoltz[lig].forEach(function (r) {
+        AAS.forEach(function (a) {
+          if (r.cells[a] == null) return;
+          rows.push([r.wt + r.pos + a, lig, r.cls, fmt(r.cells[a], 4),
+            r.disagree.toFixed(2), r.annot || "—"]);
+        });
+      });
+    });
+    buildTable(document.getElementById("hmBoltzTbl"),
+      "All 874 Boltz-2 Δaffinity values, log₁₀(IC₅₀/µM).",
+      ["Mutation", "Substrate", "Class", "Δaffinity", "Ens. disagree", "Annotation"], rows);
+  })();
+})();
+</script>

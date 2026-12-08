@@ -1,0 +1,12 @@
+replicate      : 5
+base tree      : /project/6111759/williamc/igloo_bio/results/cartddg/tem1
+mode           : --own-relax, an INDEPENDENT run of the whole protocol
+relax          : this tree runs its own 20 models, seeds 1501-1520,
+                 then pick_best_relaxed.py selects the lowest-scoring one
+shared         : cleaned input only (deterministic), plus mutfiles and numbering map
+fingerprint    : WILL DIFFER from the base scan and from other replicates, because
+                 each has its own relaxed model. That is the point, not a problem.
+ddg seed base  : 5002000   (per-call seed = base + crc32(unit), ddg_runs.seed_for)
+relax seed base: 1500
+manifest       : /project/6111759/williamc/igloo_bio/results/cartddg/tem1_rep5/02_mutfiles/manifest_rep30.csv
+created        : 2026-10-13T10:30:41-04:00

@@ -1,0 +1,2 @@
+attempt=runs/D106/20261111T121206_ku9k_97l
+exit_code=0

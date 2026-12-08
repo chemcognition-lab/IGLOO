@@ -1,0 +1,2 @@
+attempt=runs/G123/20261111T121220_thih_1_g
+exit_code=0

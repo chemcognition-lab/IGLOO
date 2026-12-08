@@ -1,0 +1,2 @@
+558632348
+# recovered from rosetta.log: this call ran before -run:constant_seed/-run:jran were passed and seeded itself from /dev/urandom

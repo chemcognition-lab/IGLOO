@@ -1,0 +1,7 @@
+unit=A36
+A36R
+A36S
+A36T
+A36V
+A36W
+A36Y
